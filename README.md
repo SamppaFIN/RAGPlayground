@@ -4,9 +4,9 @@ Kolme tapaa tutustua siihen, miten pieni tekoäly saadaan vastaamaan omien tekst
 
 | | Mitä se on | Missä se toimii |
 | --- | --- | --- |
-| [`index.html`](index.html) | Leikkikenttä: kirjoita lauseita ja kysy niistä | Selaimessa, ilman asennusta |
+| [`index.html`](index.html) | [Leikkikenttä](https://samppafin.github.io/RAGPlayground/): vie lauseet tietokantaan ja kysy niistä | Selaimessa, ilman asennusta |
 | [`opetusohjelma/`](opetusohjelma/) | Yhdeksän vaihetta omasta tietokannasta itse opetettuun malliin | Omalla koneella, Ollaman kanssa |
-| [`moottori/`](moottori/) | Pelien yhteinen kielimallimoottori | Minkä tahansa verkkosivun osana |
+| [`moottori/`](moottori/) | Kielimalli ja RAG-tietokanta selaimessa, yhteinen kaikille peleille | Minkä tahansa verkkosivun osana |
 
 Kaikki kolme käyttävät GGUF-malleja. Opetusohjelmassa itse opetetun mallin voi siis avata myös leikkikentällä napista **Avaa oma GGUF-malli**. Tiedosto on `opetusohjelma/data/oma-malli.gguf`.
 
@@ -14,4 +14,4 @@ Kaikki kolme käyttävät GGUF-malleja. Opetusohjelmassa itse opetetun mallin vo
 
     python3 -m http.server 8080
 
-Avaa sitten `http://localhost:8080`. GitHub Pagesissa sivu toimii sellaisenaan, kun Pages on otettu käyttöön haaralle `main`.
+Avaa sitten `http://localhost:8080`. GitHub Pages julkaisee `main`-haaran muutokset itsestään.

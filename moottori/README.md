@@ -31,9 +31,29 @@ const { text, facts } = await isanta.say('Any news?', { onText: (t) => { ruutu.t
 | `engine.embed(tekstit)` | Tekstien merkitys lukuina. Vaatii mallin `createEngine({ model: 'embeddinggemma' })`, 278 Mt |
 | `engine.stop()`, `engine.remove()` | Vapauttaa muistin, poistaa ladatun mallin |
 | `createSearch(tekstit)` | Haku ilman mallia. Vertaa kirjaimia, ei merkityksiä |
+| `createDatabase(engine)` | RAG-tietokanta, ks. alla |
 | `createNpc(engine, asetukset)` | Hahmo, joka vastaa pelin tietojen pohjalta |
 
-Testit: `node --test moottori/kipina.test.js`
+Testit: `node --test moottori/kipina.test.js moottori/rag.test.js`
+
+## RAG-tietokanta selaimessa
+
+`rag.js` tallentaa tekstit ja niiden merkityksen lukuina selaimen omaan tietokantaan (IndexedDB) ja hakee sieltä kysymykseen sopivat. "Koira" löytää lauseen "Musti syö aamulla seitsemältä".
+
+```js
+import { createDatabase, splitText } from './rag.js';
+
+const merkitys = createEngine({ model: 'embeddinggemma' });   // 278 Mt, ladataan kerran
+await merkitys.load();
+const kanta = createDatabase(merkitys, { name: 'oma-sovellus' });
+await kanta.ingest(splitText(teksti), { onProgress: (n, kaikki) => {} });
+const lauseet = (await kanta.search('Milloin koira ruokitaan?')).filter((osuma) => osuma.used);
+```
+
+- `ingest` pitää tietokannan samana kuin annettu lista. Vain uudet ja muuttuneet tekstit lasketaan, ja keskeytynyt vienti jatkuu siitä, mihin se jäi.
+- `search` palauttaa kolme lähintä. `used` kertoo, mitkä kannattaa antaa kielimallille. Jos yksikään ei kelpaa, älä kysy mallilta.
+
+Kokeiltu 28 suomenkielisellä kysymyksellä, kun tietokannassa oli 28 lausetta: oikea lause oli ensimmäisenä 24 kertaa ja kolmen parhaan joukossa 26 kertaa. Kun Qwen3 0.6B sai vain `used`-lauseet, se vastasi oikein 22 kysymykseen. Kolmella lauseella oikein meni 20. Kahdeksasta kysymyksestä, joihin ei ollut vastausta, malli myönsi tiedon puuttuvan vain neljässä, kun `min`-raja ei ollut käytössä. Rajat (`min`, `gap`) valittiin näillä samoilla kysymyksillä, joten uusilla teksteillä tulos voi olla heikompi.
 
 ## Säännöt, joita pelit noudattavat
 

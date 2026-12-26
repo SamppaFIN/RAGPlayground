@@ -71,7 +71,8 @@ export function createEngine({ model = DEFAULT_MODEL, contextSize = 4096 } = {})
         wllama = null;
         setState('off');
         if (cause.name === 'AbortError' || cause.name === 'WllamaAbortError') throw aborted();
-        const network = cause.type === 'download_error' || cause instanceof TypeError;
+        // A plain TypeError is a lost connection. The model host can also refuse, for example when it is busy (HTTP 429).
+        const network = cause.type === 'download_error' || cause instanceof TypeError || /failed to fetch|HTTP \d{3}/i.test(cause.message);
         throw Object.assign(new KipinaError(network ? 'The model could not be downloaded.' : 'This device could not start the model.', network ? 'network' : 'device'), { cause });
       } finally { loading = null; }
     })();
