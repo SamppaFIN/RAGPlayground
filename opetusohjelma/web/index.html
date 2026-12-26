@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oma tekoäly</title>
+<link rel="stylesheet" href="/tyyli.css">
+</head>
+<body>
+<header>
+  <a class="nimi" href="#alku">Oma tekoäly</a>
+  <nav id="kartta" aria-label="Vaiheet"></nav>
+</header>
+<p id="ilmoitus" role="alert" hidden></p>
+<main>
+
+<section id="alku" hidden>
+  <h1>Opeta pieni tekoäly käyttämään omia muistiinpanojasi</h1>
+  <p class="johdanto">Kartalla on kaksi linjaa. Sinisellä malli saa <b>tiedon</b>: kirjoitat lauseita, ja oikeat niistä haetaan mallin luettavaksi. Tätä kutsutaan nimellä RAG. Oranssilla malli saa <b>taidon</b>: opetat esimerkeillä, mitä lauseilla tehdään. Tätä kutsutaan hienosäädöksi. Lopussa linjat yhdistyvät.</p>
+  <div class="kaksi">
+    <div class="linja tieto"><h2>Tieto tulee lauseista</h2><p>Kun mökin avain siirtyy uuteen paikkaan, muutat yhden lauseen. Mallia ei tarvitse opettaa uudelleen.</p></div>
+    <div class="linja taito"><h2>Taito tulee opetuksesta</h2><p>Malli oppii vastaamaan samassa muodossa, merkitsemään lähteen ja myöntämään, jos tietoa ei ole.</p></div>
+  </div>
+  <h2>Laitetaan kone valmiiksi</h2>
+  <p>Kaikki toimii omalla koneellasi. Lauseitasi ei lähetetä minnekään.</p>
+  <ol class="valmistelu" id="valmistelu"></ol>
+  <div class="tyo" id="alku-tyo" hidden></div>
+</section>
+
+<section id="lauseet" class="tieto" hidden>
+  <h1>Kirjoita lauseita</h1>
+  <p class="johdanto">Tietokanta alkaa tyhjänä. Kirjoita lyhyitä lauseita asioista, joita malli ei voi mitenkään tietää: missä tavarat ovat, mitä on sovittu, kuka tykkää mistäkin. Yksi asia lausetta kohti toimii parhaiten, koska haku löytää aina kokonaisen lauseen.</p>
+  <form id="lause-lomake">
+    <label for="uusi-lause">Uusi lause, tai monta lausetta omille riveilleen</label>
+    <textarea id="uusi-lause" rows="3" placeholder="Pyörän varalukko on keittiön alimmassa laatikossa."></textarea>
+    <div class="napit"><button>Tallenna</button><button type="button" class="kevyt" id="aloituslauseet">Lisää kymmenen esimerkkilausetta</button></div>
+  </form>
+  <h2 id="lausemaara"></h2>
+  <ul class="lauselista" id="lauselista"></ul>
+  <aside><h2>Mitä juuri tapahtui?</h2><p>Lause tallentui tiedostoon <code>data/muisti.db</code> juuri niin kuin kirjoitit sen. Kone ei vielä ymmärrä siitä mitään. Se on pelkkä rivi kirjaimia.</p></aside>
+  <div class="koodi" data-koodi="tallenna"></div>
+</section>
+
+<section id="vektorit" class="tieto" hidden>
+  <h1>Muuta lauseet luvuiksi</h1>
+  <p class="johdanto">Upotusmalli lukee lauseen ja antaa siitä rivin lukuja eli <b>vektorin</b>. Luvut kuvaavat lauseen merkitystä. Kun kaksi lausetta tarkoittaa lähes samaa, niiden luvut ovat lähes samat, vaikka sanat olisivat eri.</p>
+  <div class="napit"><button id="tee-vektorit">Muuta lauseet vektoreiksi</button><span id="vektoritila"></span></div>
+  <div id="vektorinakyma" hidden>
+    <div class="kaksi leveä">
+      <figure>
+        <h2>Lauseet kartalla</h2>
+        <div id="lausekartta" class="kuvaaja"></div>
+        <figcaption>Lähekkäin olevat lauseet muistuttavat toisiaan. Kartta on yksinkertaistus: satoja lukuja on puristettu kahteen suuntaan, joten hienoimmat erot eivät näy.</figcaption>
+      </figure>
+      <ol class="numerolista" id="numerolista"></ol>
+    </div>
+    <h2>Vertaa kahta lausetta</h2>
+    <div class="vertaa">
+      <label>Ensimmäinen<select id="vertaa-a"></select></label><canvas id="kuva-a" role="img" aria-label="Ensimmäisen lauseen vektori"></canvas>
+      <label>Toinen<select id="vertaa-b"></select></label><canvas id="kuva-b" role="img" aria-label="Toisen lauseen vektori"></canvas>
+    </div>
+    <p class="suuri" id="vertailutulos"></p>
+    <p class="pieni">Jokainen ruutu on yksi vektorin luku. Sininen on negatiivinen, punainen positiivinen ja harmaa lähellä nollaa.</p>
+  </div>
+  <div class="koodi" data-koodi="vektorit"></div>
+  <div class="koodi" data-koodi="samankaltaisuus"></div>
+</section>
+
+<section id="haku" class="tieto" hidden>
+  <h1>Hae merkityksen mukaan</h1>
+  <p class="johdanto">Kysymyskin muutetaan vektoriksi. Sitten sitä verrataan jokaiseen lauseeseen, ja lähimmät voittavat. Vieressä näet, mitä tavallinen sanahaku löytäisi samasta kysymyksestä.</p>
+  <form id="hakulomake">
+    <label for="hakukysymys">Kysymys</label>
+    <div class="rivi"><input id="hakukysymys" autocomplete="off" placeholder="Milloin koira ruokitaan?"><button>Hae</button></div>
+    <div class="saadot">
+      <label>Montako lausetta malli saa: <output id="monta-arvo">3</output><input type="range" id="monta" min="1" max="8" value="3"></label>
+      <label>Pienin kelpaava samankaltaisuus: <output id="raja-arvo">0,20</output><input type="range" id="raja" min="0" max="0.8" step="0.05" value="0.2"></label>
+    </div>
+  </form>
+  <div id="hakutulos"></div>
+  <aside><h2>Kokeile itse</h2><p>Kysy samaa asiaa sanoilla, joita lauseessa ei ole. Merkityshaku löytää sen usein silti, mutta sanahaku ei. Kysy sitten jotain, mistä et ole kirjoittanut mitään, ja etsi raja, jolla väärät lauseet jäävät pois.</p></aside>
+  <div class="koodi" data-koodi="hae"></div>
+</section>
+
+<section id="vastaus" class="tieto" hidden>
+  <h1>Anna mallin vastata</h1>
+  <p class="johdanto">Malli ei näe tietokantaa. Se näkee vain <b>kehotteen</b>, joka kootaan jokaista kysymystä varten uudelleen: ohje, löydetyt lauseet ja kysymys. Voit muuttaa ohjetta ja katsoa, miten vastaus muuttuu.</p>
+  <form id="vastauslomake">
+    <label for="ohje">Ohje mallille</label>
+    <textarea id="ohje" rows="6"></textarea>
+    <label for="kysymys">Kysymys</label>
+    <div class="rivi"><input id="kysymys" autocomplete="off" placeholder="Mitä ostaisin Elinalle lahjaksi?"><button>Kysy</button></div>
+  </form>
+  <div class="kaksi" id="vastausalue" hidden>
+    <div><h2>Tämän malli luki</h2><pre class="kehote" id="nahty-kehote"></pre></div>
+    <div><h2>Tämän malli kirjoitti</h2><p class="vastausteksti" id="vastausteksti" aria-live="polite"></p><p class="pieni" id="vastaustiedot"></p></div>
+  </div>
+  <aside><h2>Kokeile ensin parempaa ohjetta</h2><p>Ohje on halvin tapa parantaa vastauksia. Kun tätä ohjelmaa tehtiin, ohjeessa luki aluksi ”Vastaus: &lt;yksi lyhyt virke&gt;”, ja pieni malli kopioi sen vastaukseensa. Kun tilalle vaihdettiin esimerkki, oikeat vastaukset nousivat 8:sta 17:ään kahdestakymmenestä ilman mitään opetusta. Opetusta tarvitaan siihen, mikä ohjeella ei korjaannu.</p></aside>
+  <div class="koodi" data-koodi="viesti"></div>
+  <div class="koodi" data-koodi="kehote"></div>
+</section>
+
+<section id="esimerkit" class="taito" hidden>
+  <h1>Tee opetusesimerkkejä</h1>
+  <p class="johdanto">Mallille ei kerrota sääntöjä, vaan sille näytetään malliksi pareja: tämän luet, näin vastaat. Mukana on valmiita pareja keksityistä aiheista. Lisää omia, niin malli oppii myös sinun tapasi kysyä.</p>
+  <div class="taitolista" id="taitolista"></div>
+  <h2>Lisää oma pari</h2>
+  <form id="esimerkkilomake">
+    <label for="esim-lause">Lause, johon vastaus perustuu</label><select id="esim-lause"></select>
+    <label for="esim-kysymys">Mitä siitä voisi kysyä?</label><input id="esim-kysymys" autocomplete="off">
+    <label for="esim-vastaus">Miten mallin pitäisi vastata? Yksi lyhyt virke riittää.</label><input id="esim-vastaus" autocomplete="off">
+    <div class="napit"><button>Lisää pari</button></div>
+  </form>
+  <ul class="lauselista" id="omat-esimerkit"></ul>
+  <aside><h2>Yhdestä parista tulee neljä esimerkkiä</h2><p>Kahdessa oikea lause on muiden joukossa. Yhdessä se on otettu pois, ja oikea vastaus on ”Muistiinpanoissa ei ole tätä tietoa”. Yhdessä malli tekee itse kysymyksen. Suhde on tärkeä: kun kieltäytymisiä oli yhtä monta kuin vastauksia, malli alkoi sanoa ”tietoa ei ole” silloinkin, kun tieto oli sen edessä.</p></aside>
+  <h2>Selaa aineistoa</h2>
+  <div class="napit"><button type="button" class="kevyt" id="edellinen-esim">Edellinen</button><button type="button" class="kevyt" id="seuraava-esim">Seuraava</button><span id="esim-numero"></span></div>
+  <div class="kaksi"><div><h3>Malli lukee</h3><pre id="esim-viesti"></pre></div><div><h3>Mallin pitäisi kirjoittaa</h3><pre id="esim-tulos"></pre></div></div>
+  <div class="koodi" data-koodi="esimerkit"></div>
+</section>
+
+<section id="opetus" class="taito" hidden>
+  <h1>Opeta malli</h1>
+  <p class="johdanto">Malli arvaa vastauksen sana kerrallaan, vertaa arvausta oikeaan ja muuttaa lukujaan hiukan parempaan suuntaan. Tämä toistetaan noin sata kertaa. Alkuperäiseen malliin ei kosketa: sen viereen lisätään pieni opetettava osa, jonka nimi on <b>LoRA</b>.</p>
+  <div id="opetuspaketit"></div>
+  <form id="opetuslomake">
+    <label>Montako kertaa aineisto käydään läpi: <output id="kierrokset-arvo">2</output><input type="range" id="kierrokset" min="1" max="6" value="2"></label>
+    <div class="napit"><button id="aloita-opetus">Aloita opetus</button><button type="button" class="kevyt" id="keskeyta" hidden>Keskeytä</button></div>
+  </form>
+  <div id="opetusnakyma" hidden>
+    <p id="opetustila" aria-live="polite"></p>
+    <progress id="opetusmittari" max="1" value="0"></progress>
+    <dl class="luvut" id="opetusluvut"></dl>
+    <figure>
+      <h2>Virhe pienenee, kun malli oppii</h2>
+      <div class="selite"><span class="s-taito">Opetettavat esimerkit</span><span class="s-tieto">Kokeen esimerkit, joita ei opeteta</span></div>
+      <div id="virhekuvaaja" class="kuvaaja"></div>
+      <figcaption>Katso sinistä viivaa. Jos se alkaa nousta, kun oranssi yhä laskee, malli opettelee esimerkkejä ulkoa eikä opi tapaa. Silloin kierroksia on liikaa.</figcaption>
+    </figure>
+    <h2>Sama kysymys kesken opetuksen</h2>
+    <div class="kaksi"><pre id="naytekehote"></pre><ol class="naytteet" id="naytteet"></ol></div>
+  </div>
+  <div class="koodi" data-koodi="opeta"></div>
+</section>
+
+<section id="vienti" class="taito" hidden>
+  <h1>Vie opetettu malli Ollamaan</h1>
+  <p class="johdanto">Opetus tuotti pienen tiedoston muutoksia. Ollama tarvitsee yhden kokonaisen mallin, joten muutokset lasketaan mukaan alkuperäisiin lukuihin ja tulos pakataan Ollaman muotoon.</p>
+  <ol class="vaiheet" id="vientivaiheet">
+    <li><b>Sulauta</b> LoRA-muutokset alkuperäiseen malliin.</li>
+    <li><b>Muunna ja pakkaa</b> GGUF-tiedostoksi. Jokainen luku tallennetaan 8 bitillä 16:n sijaan, ja tiedosto puolittuu.</li>
+    <li><b>Luo malli</b> Ollamaan nimellä <code>oma-malli</code>.</li>
+  </ol>
+  <div class="napit"><button id="vie">Vie Ollamaan</button></div>
+  <div class="tyo" id="vienti-tyo" hidden></div>
+  <div id="vienti-valmis" hidden><p>Malli on nyt tavallinen Ollama-malli. Voit käyttää sitä myös päätteessä tai muissa ohjelmissa:</p><pre>ollama run oma-malli</pre></div>
+  <div class="koodi" data-koodi="sulauta"></div>
+  <div class="koodi" data-koodi="vie"></div>
+</section>
+
+<section id="vertailu" class="yhdessa" hidden>
+  <h1>Auttoiko opetus?</h1>
+  <p class="johdanto">Tuntuma pettää helposti, joten mitataan. Kumpikin malli vastaa samoihin 40 kysymykseen aiheista, joita ei ole opetettu. Puolessa vastaus löytyy lauseista ja puolessa ei. Ohje on molemmille täsmälleen sama.</p>
+  <div class="napit"><button id="aja-koe">Aja koe</button><span id="koetila"></span></div>
+  <div id="koetulos" hidden>
+    <div class="selite"><span class="s-perus">Alkuperäinen malli</span><span class="s-taito">Opetettu malli</span></div>
+    <div class="palkit" id="koepalkit"></div>
+    <details><summary>Katso jokainen vastaus</summary><div class="vieritys"><table id="koetaulu"></table></div></details>
+    <p class="pieni">Neljäkymmentä kysymystä on pieni otos: parin pisteen ero voi olla sattumaa. Tarkistus on myös mekaaninen, se etsii vastauksesta oikean avainsanan.</p>
+  </div>
+  <h2>Kokeile omalla kysymyksellä</h2>
+  <form id="nelikko-lomake"><label for="nelikko-kysymys">Kysymys omista lauseistasi</label><div class="rivi"><input id="nelikko-kysymys" autocomplete="off" placeholder="Missä talvirenkaat ovat?"><button>Vertaa</button></div></form>
+  <div class="nelikko" id="nelikko" hidden></div>
+  <aside><h2>Miksi molemmat tarvitaan?</h2><p>Ilman lauseita kumpikaan malli ei tiedä asioistasi mitään, ja vastaus on arvaus. Lauseiden kanssa molemmat näkevät oikean tiedon, ja opetus ratkaisee, miten siisti ja luotettava vastaus on. Faktoja ei kannata opettaa malliin: ne vanhenevat, niitä on vaikea korjata ja malli sekoittaa niitä.</p></aside>
+  <div class="koodi" data-koodi="arvostele"></div>
+</section>
+
+<section id="kaytto" class="yhdessa" hidden>
+  <h1>Käytä omaa tekoälyäsi</h1>
+  <p class="johdanto">Nyt kaikki vaiheet toimivat peräkkäin. Valitse, mitä lauseilla tehdään, ja kirjoita kysymys tai aihe.</p>
+  <form id="kayttolomake">
+    <fieldset id="taitovalinta"><legend>Mitä tehdään?</legend></fieldset>
+    <fieldset id="mallivalinta"><legend>Mikä malli vastaa?</legend></fieldset>
+    <label for="kayttokysymys" id="kayttokysymys-nimi">Kysymys</label>
+    <div class="rivi"><input id="kayttokysymys" autocomplete="off"><button>Lähetä</button></div>
+  </form>
+  <div id="keskustelu" aria-live="polite"></div>
+</section>
+
+<footer id="jatko"></footer>
+</main>
+<script src="/sovellus.js"></script>
+</body>
+</html>

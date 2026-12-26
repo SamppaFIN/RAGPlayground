@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG-leikkikenttä</title>
+<meta name="description" content="Kokeile selaimessa, miten pieni tekoäly vastaa omista lauseistasi.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 8h12l12 16M4 24h12L28 8' fill='none' stroke='%23257de0' stroke-width='5'/></svg>">
+<style>
+:root{color-scheme:light dark;
+--pohja:light-dark(#fff,#15171a);--pinta:light-dark(#f4f5f6,#1f2226);--viiva:light-dark(#d9dce0,#363b42);
+--teksti:light-dark(#15181d,#eceef0);--hiljainen:light-dark(#59616b,#a3abb5);
+--tieto:light-dark(#257de0,#338ced);--taito:light-dark(#f47230,#e76624);
+--tieto-pohja:light-dark(#e6f1fd,#152c46);--taito-pohja:light-dark(#fdeae0,#41220f);--huono:light-dark(#b32425,#f08a8b)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--pohja);color:var(--teksti);font:17px/1.55 "Avenir Next","Segoe UI Variable Text","Segoe UI",Inter,Roboto,"Noto Sans",sans-serif}
+main{max-width:1160px;margin:auto;padding:clamp(24px,4vw,52px) max(4vw,16px) 80px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;letter-spacing:-.015em;margin:0 0 16px;max-width:20ch;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;margin:0 0 10px}p,li{max-width:68ch}
+.johdanto{font-size:19px;margin:0 0 32px}.pieni{font-size:15px;color:var(--hiljainen);margin:8px 0 0}
+.palstat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+label{display:block;font-weight:600;margin:0 0 6px}
+textarea,input[type=text]{font:inherit;width:100%;color:inherit;background:var(--pohja);border:1.5px solid var(--hiljainen);border-radius:6px;padding:10px 12px;min-height:46px}
+textarea{line-height:1.5;resize:vertical;min-height:320px}
+button,.nappi{display:inline-block;font:inherit;font-weight:600;min-height:46px;padding:9px 20px;border-radius:6px;border:1.5px solid var(--teksti);background:var(--teksti);color:var(--pohja);cursor:pointer;margin:0}
+.kevyt{background:none;color:var(--teksti);border-color:var(--hiljainen)}
+button:hover,.nappi:hover{opacity:.86}button:disabled{opacity:.45;cursor:default}
+:is(button,input,textarea,summary,a):focus-visible,.nappi:focus-within{outline:3px solid var(--tieto);outline-offset:2px}
+.rivi{display:flex;gap:10px}.rivi button{flex:none}.napit{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.nappi input{position:absolute;opacity:0;width:1px;height:1px}
+#osumat{list-style:none;padding:0;margin:14px 0 0}
+#osumat li{position:relative;padding:9px 12px;margin:0 0 6px;border-radius:6px;background:linear-gradient(90deg,var(--tieto-pohja) var(--p),var(--pinta) var(--p));display:flex;gap:12px;justify-content:space-between;max-width:none}
+#osumat b{font-variant-numeric:tabular-nums}
+.malli{margin:32px 0 0;padding:20px 22px;border-radius:6px;background:var(--taito-pohja)}
+progress{display:block;width:100%;height:10px;margin:14px 0 0;accent-color:var(--taito)}
+#vastaus{font-size:21px;line-height:1.45;white-space:pre-wrap;margin:24px 0 8px;min-height:1.45em}
+pre{font:14.5px/1.55 ui-monospace,"SF Mono",Consolas,monospace;background:var(--pinta);border-radius:6px;padding:16px 18px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+.virhe{color:var(--huono);font-weight:600;margin:12px 0 0}
+footer{margin-top:52px;padding-top:24px;border-top:1px solid var(--viiva)}a{color:inherit}
+@media(max-width:820px){.palstat{grid-template-columns:minmax(0,1fr)}textarea{min-height:240px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pieni tekoäly, joka lukee sinun lauseitasi</h1>
+  <p class="johdanto">Kirjoita lauseita ja kysy niistä. Haku etsii kysymykseen sopivat lauseet, ja pieni kielimalli vastaa niiden perusteella. Kaikki tapahtuu tässä selaimessa, eikä mitään lähetetä palvelimelle.</p>
+  <div class="palstat">
+    <section>
+      <label for="lauseet">Lauseesi, yksi riville</label>
+      <textarea id="lauseet" spellcheck="false"></textarea>
+      <p class="pieni">Lauseet tallentuvat vain tähän selaimeen.</p>
+    </section>
+    <section>
+      <form id="lomake">
+        <label for="kysymys">Kysymys</label>
+        <div class="rivi"><input type="text" id="kysymys" autocomplete="off" value="Missä talvirenkaat ovat?"><button id="kysy" disabled>Kysy</button></div>
+      </form>
+      <ul id="osumat" aria-label="Haun löytämät lauseet"></ul>
+      <p class="pieni" id="hakutieto"></p>
+      <div class="malli" id="malli">
+        <h2>Herätä malli</h2>
+        <p id="mallitieto"></p>
+        <div class="napit"><button id="lataa">Lataa malli</button><label class="nappi kevyt">Avaa oma GGUF-malli<input type="file" id="tiedosto" accept=".gguf"></label></div>
+        <progress id="edistyminen" max="1" value="0" hidden aria-label="Latauksen edistyminen"></progress>
+      </div>
+      <p class="virhe" id="virhe" role="alert" hidden></p>
+      <p id="vastaus" aria-live="polite"></p>
+      <p class="pieni" id="nopeus"></p>
+      <details id="luettu" hidden><summary>Tämän malli luki</summary><pre id="kehote"></pre></details>
+    </section>
+  </div>
+  <footer>
+    <p>Tämä haku vertaa kirjaimia, joten ”koira” ei löydä Mustia. <a href="https://github.com/SamppaFIN/RAGPlayground/tree/main/opetusohjelma">Opetusohjelma</a> omalle koneelle näyttää, miten haku ymmärtää merkityksiä ja miten malli opetetaan. Siellä opetetun mallin voi avata tällä sivulla.</p>
+  </footer>
+</main>
+<script type="module">
+import { createEngine, createSearch } from './moottori/kipina.js';
+
+const $ = (id) => document.getElementById(id);
+const ALOITUS = ['Musti syö aamulla seitsemältä ja illalla kuudelta.', 'Auton talvirenkaat ovat kellarin häkissä numero 12.', 'Isoäidin syntymäpäivä on 3. maaliskuuta.', 'Isoäiti on allerginen pähkinöille.',
+  'Bussi 23 lähtee kotipysäkiltä kymmentä vaille kahdeksan.', 'Pyykinpesukone vuotaa, jos linkous on yli 1200 kierrosta.', 'Elina tykkää lahjaksi dekkareista ja lakritsista.', 'Paloturvallisuuden vuoksi varoittimen paristo vaihdetaan aina tammikuussa.'];
+// Sama ohje kuin opetusohjelmassa (kehote.py), jotta siellä opetettu malli tunnistaa tehtävän.
+const OHJE = `Olet muistiinpanoavustaja. Käytä vain annettuja muistiinpanoja, älä muuta tietoa.
+Vastaa kahdella rivillä: ensin vastaus yhtenä lyhyenä virkkeenä, sitten lähteen numero.
+Esimerkki:
+Vastaus: Pyörä on autotallissa.
+Lähde: [2]
+Jos vastausta ei löydy muistiinpanoista, kirjoita:
+Vastaus: Muistiinpanoissa ei ole tätä tietoa.
+Lähde: -`;
+const VIRHEET = { network: 'Mallia ei saatu ladattua. Tarkista verkkoyhteys ja yritä uudelleen.', device: 'Malli ei käynnistynyt tällä laitteella. Muisti voi olla lopussa: sulje muita välilehtiä tai kokeile tietokoneella.', inference: 'Malli keskeytyi kesken vastauksen. Yritä uudelleen.' };
+
+const moottori = createEngine();
+const muisti = { get: () => { try { return localStorage.getItem('rag-leikkikentta'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('rag-leikkikentta', v); } catch { /* yksityinen ikkuna */ } } };
+$('lauseet').value = muisti.get() ?? ALOITUS.join('\n');
+
+const lauseet = () => $('lauseet').value.split('\n').map((r) => r.trim()).filter(Boolean);
+function hae() {
+  const osumat = createSearch(lauseet())($('kysymys').value);
+  $('osumat').replaceChildren(...osumat.map(({ doc, score }, i) => {
+    const li = document.createElement('li'), teksti = document.createElement('span'), luku = document.createElement('b');
+    li.style.setProperty('--p', `${Math.round(score * 100)}%`);
+    teksti.textContent = `[${i + 1}] ${doc}`; luku.textContent = score.toFixed(2).replace('.', ',');
+    li.append(teksti, luku);
+    return li;
+  }));
+  $('hakutieto').textContent = osumat.length ? 'Haku löysi nämä. Luku kertoo, kuinka suuri osa kysymyksestä osui lauseeseen.' : 'Haku ei löytänyt yhtään sopivaa lausetta. Malli saa silti kysymyksen, ja sen pitäisi myöntää, ettei tietoa ole.';
+  return osumat.map((o) => o.doc);
+}
+$('lauseet').oninput = () => { muisti.set($('lauseet').value); hae(); };
+$('kysymys').oninput = hae;
+hae();
+
+const virhe = (e) => { if (e) console.error(e); $('virhe').hidden = !e; $('virhe').textContent = e ? VIRHEET[e.code] ?? 'Jokin meni vikaan. Yritä uudelleen.' : ''; };
+async function heraa(avaa) {
+  virhe(); $('lataa').disabled = $('tiedosto').disabled = true; $('edistyminen').hidden = false; $('edistyminen').removeAttribute('value');
+  try { await avaa(); $('malli').hidden = true; $('kysy').disabled = false; $('kysymys').focus(); }
+  catch (e) { virhe(e); }
+  $('lataa').disabled = $('tiedosto').disabled = false; $('edistyminen').hidden = true;
+}
+$('lataa').onclick = () => heraa(() => moottori.load({ onProgress: (p) => { $('edistyminen').value = p; } }));
+$('tiedosto').onchange = (e) => { const f = e.target.files[0]; if (f) heraa(() => moottori.loadFile(f)); e.target.value = ''; };
+const { label, megabytes } = moottori.model;
+$('mallitieto').textContent = `${label}, ${megabytes} megatavua. Lataus tehdään kerran, ja sen jälkeen malli käynnistyy tältä laitteelta.`;
+moottori.downloaded().then((on) => { if (on) { $('lataa').textContent = 'Käynnistä malli'; $('mallitieto').textContent = `${label} on jo tällä laitteella.`; } }).catch(() => {});
+
+$('lomake').onsubmit = async (e) => {
+  e.preventDefault();
+  const kysymys = $('kysymys').value.trim();
+  if (!kysymys || $('kysy').disabled) return;
+  const loydot = hae();
+  const viesti = `Muistiinpanot:\n${loydot.map((l, i) => `[${i + 1}] ${l}`).join('\n') || '(ei muistiinpanoja)'}\n\nKysymys: ${kysymys}`;
+  $('kehote').textContent = `${OHJE}\n\n${viesti}`; $('luettu').hidden = false;
+  virhe(); $('kysy').disabled = true; $('vastaus').textContent = '…'; $('nopeus').textContent = '';
+  const alku = performance.now();
+  try {
+    await moottori.chat({ system: OHJE, user: viesti, temperature: 0, maxTokens: 100, onText: (t) => { $('vastaus').textContent = t || '…'; } });
+    $('nopeus').textContent = `Vastaus tuli ${((performance.now() - alku) / 1000).toFixed(1).replace('.', ',')} sekunnissa.`;
+  } catch (err) { $('vastaus').textContent = ''; virhe(err); }
+  $('kysy').disabled = false;
+};
+</script>
+</body>
+</html>
