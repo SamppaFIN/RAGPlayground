@@ -22,11 +22,22 @@ Nämä on mitattu Qwen3 0.6B -mallilla Linux-koneessa, jossa on neljä ydintä e
 
 - **Muisti:** opetus käytti enimmillään 7–8 Gt, joten koneessa kannattaa olla 16 Gt.
 - **Levytila:** varaa 10 Gt. Opetuspaketit vievät noin 6 Gt ja mallit loput.
-- **Aika:** kolme opetuskierrosta kesti noin 20 minuuttia.
+- **Aika:** opetuskierros kesti noin 6 minuuttia, ja oletuksena kierroksia on kolme.
 
 Windowsia, Macia, näytönohjainta ja Qwen3 1.7B -mallin opettamista ei ole vielä kokeiltu.
 
 Näytönohjain (NVIDIA tai Applen M-sarja) nopeuttaa opetusta paljon, mutta se ei ole pakollinen.
+
+## Mitä opetus muutti
+
+Qwen3 0.6B vastasi samoihin 40 kysymykseen ennen opetusta ja sen jälkeen. Vastaus on täysin oikein, kun sisältö, lähde ja muoto ovat kaikki oikein.
+
+| Täysin oikein | Ennen | 2 kierrosta | 3 kierrosta |
+| --- | --- | --- | --- |
+| Aiheet, joilla asetuksia haettiin | 11/20 | 18/20 | 19/20 |
+| Täysin uudet aiheet | 9/20 | 14/20 | 15/20 |
+
+Kahden ja kolmen kierroksen ero on niin pieni, että se voi olla sattumaa. Opetettukin malli tekee virheitä: joskus se vastaa asian vierestä, vaikka tietoa ei ole, ja joskus se ei huomaa oikeaa lausetta.
 
 ## Tiedostot
 

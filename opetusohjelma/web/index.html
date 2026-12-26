@@ -121,10 +121,10 @@
 
 <section id="opetus" class="taito" hidden>
   <h1>Opeta malli</h1>
-  <p class="johdanto">Malli arvaa vastauksen sana kerrallaan, vertaa arvausta oikeaan ja muuttaa lukujaan hiukan parempaan suuntaan. Tämä toistetaan noin sata kertaa. Alkuperäiseen malliin ei kosketa: sen viereen lisätään pieni opetettava osa, jonka nimi on <b>LoRA</b>.</p>
+  <p class="johdanto">Malli arvaa vastauksen sana kerrallaan, vertaa arvausta oikeaan ja muuttaa lukujaan hiukan parempaan suuntaan. Tämä toistetaan pari sataa kertaa. Alkuperäiseen malliin ei kosketa: sen viereen lisätään pieni opetettava osa, jonka nimi on <b>LoRA</b>.</p>
   <div id="opetuspaketit"></div>
   <form id="opetuslomake">
-    <label>Montako kertaa aineisto käydään läpi: <output id="kierrokset-arvo">2</output><input type="range" id="kierrokset" min="1" max="6" value="2"></label>
+    <label>Montako kertaa aineisto käydään läpi: <output id="kierrokset-arvo">3</output><input type="range" id="kierrokset" min="1" max="6" value="3"></label>
     <div class="napit"><button id="aloita-opetus">Aloita opetus</button><button type="button" class="kevyt" id="keskeyta" hidden>Keskeytä</button></div>
   </form>
   <div id="opetusnakyma" hidden>
@@ -135,7 +135,7 @@
       <h2>Virhe pienenee, kun malli oppii</h2>
       <div class="selite"><span class="s-taito">Opetettavat esimerkit</span><span class="s-tieto">Kokeen esimerkit, joita ei opeteta</span></div>
       <div id="virhekuvaaja" class="kuvaaja"></div>
-      <figcaption>Katso sinistä viivaa. Jos se alkaa nousta, kun oranssi yhä laskee, malli opettelee esimerkkejä ulkoa eikä opi tapaa. Silloin kierroksia on liikaa.</figcaption>
+      <figcaption>Katso sinistä viivaa. Jos se alkaa nousta, kun oranssi yhä laskee, malli alkaa opetella esimerkkejä ulkoa. Viiva on silti vain vihje: sen, paraniko malli, näyttää vasta Vertailu.</figcaption>
     </figure>
     <h2>Sama kysymys kesken opetuksen</h2>
     <div class="kaksi"><pre id="naytekehote"></pre><ol class="naytteet" id="naytteet"></ol></div>

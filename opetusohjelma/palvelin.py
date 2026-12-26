@@ -317,7 +317,7 @@ def post_tyo(kanta, runko):
     elif tyyppi == "asenna":
         tehtava = asenna
     elif tyyppi == "hienosaada":
-        kierrokset = min(10, max(1, int(runko.get("kierrokset", 2))))
+        kierrokset = min(10, max(1, int(runko.get("kierrokset", 3))))
         kirjoita_aineisto(kanta)
         shutil.rmtree(DATA / "lora", ignore_errors=True)
         tehtava = lambda tyo: tyo.komento(  # noqa: E731

@@ -92,7 +92,7 @@ def kirjoita_nayte(malli, sanasto, esimerkki, laite):
     return sanasto.decode(ulos[0][luku.input_ids.shape[1]:], skip_special_tokens=True).strip()
 
 
-def opeta(opetus, koe, mallin_nimi, ulos, kierrokset=2, erakoko=4, oppimisnopeus=2e-4, siemen=7):
+def opeta(opetus, koe, mallin_nimi, ulos, kierrokset=3, erakoko=4, oppimisnopeus=2e-4, siemen=7):
     random.seed(siemen)
     torch.manual_seed(siemen)
     laite, tarkkuus, laitteen_nimi = valitse_laite()
@@ -156,7 +156,7 @@ if __name__ == "__main__":
     p.add_argument("--opetus", default="data/opetus.jsonl")
     p.add_argument("--koe", default="data/koe.jsonl")
     p.add_argument("--ulos", default="data/lora")
-    p.add_argument("--kierrokset", type=int, default=2)
+    p.add_argument("--kierrokset", type=int, default=3)
     a = p.parse_args()
 
     def lue(tiedosto):
